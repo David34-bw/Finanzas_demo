@@ -2,7 +2,7 @@
 
 App web para llevar las finanzas personales con **ingreso variable**. El presupuesto se reparte por porcentajes en "sobres", los gastos fijos tienen recordatorios en Google Calendar y hay seguimiento de metas y deudas. Los gastos se registran escribiéndole a un asistente de IA en lenguaje natural.
 
-**[▶ Ver la demo en vivo](DEMO_URL)**: datos ficticios, funciona en el navegador y no requiere cuenta.
+**[▶ Ver la demo en vivo](https://finanzas-demo-mu.vercel.app)**: datos ficticios, funciona en el navegador y no requiere cuenta.
 
 ![Resumen en tema claro](docs/capturas/escritorio-claro-resumen.png)
 
