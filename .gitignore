@@ -1,0 +1,28 @@
+# Demo construida (Vercel la genera al desplegar)
+dist/
+
+# Nunca subir exportaciones ni respaldos de una hoja real
+*.xlsx
+*.xls
+*.csv
+*.ods
+
+# Credenciales y configuración local de clasp / publicar.sh
+.env
+.env.*
+.clasprc.json
+.clasp.json
+.publicar.env
+*.key
+*.pem
+credentials*
+token*
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/
+.vercel/

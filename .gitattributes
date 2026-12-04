@@ -1,0 +1,3 @@
+# Scripts de shell siempre con fin de línea LF (si no, fallan en Git Bash / MSYS2)
+*.sh text eol=lf
+.publicar.env* text eol=lf

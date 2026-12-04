@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>Mis finanzas</title>
+<?!= incluir('Estilos'); ?>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="app">
+<header>
+  <div class="saludo">
+    <div class="avatar" aria-hidden="true">$</div>
+    <div><h1 class="sr-only">Mis finanzas</h1><p class="saludo-txt" id="saludo">Hola</p></div>
+  </div>
+  <nav aria-label="Secciones"><div role="tablist" id="tabs" aria-label="Secciones">
+    <button role="tab" id="tab-btn-resumen" data-tab="resumen" aria-controls="tab-resumen" aria-selected="true" tabindex="0">Resumen</button>
+    <button role="tab" id="tab-btn-movimientos" data-tab="movimientos" aria-controls="tab-movimientos" aria-selected="false" tabindex="-1">Movimientos</button>
+    <button role="tab" id="tab-btn-registrar" data-tab="registrar" aria-controls="tab-registrar" aria-selected="false" tabindex="-1">Registrar</button>
+    <button role="tab" id="tab-btn-presupuesto" data-tab="presupuesto" aria-controls="tab-presupuesto" aria-selected="false" tabindex="-1">Porcentajes</button>
+    <button role="tab" id="tab-btn-fijos" data-tab="fijos" aria-controls="tab-fijos" aria-selected="false" tabindex="-1">Gastos fijos</button>
+    <button role="tab" id="tab-btn-metas" data-tab="metas" aria-controls="tab-metas" aria-selected="false" tabindex="-1">Metas y deudas</button>
+    <button role="tab" id="tab-btn-saldos" data-tab="saldos" aria-controls="tab-saldos" aria-selected="false" tabindex="-1">Saldos</button>
+  </div></nav>
+  <div class="acciones">
+    <select id="selMes" class="pildora-sel" aria-label="Mes a analizar"></select>
+    <button class="icono" id="btnBuscar" type="button" title="Buscar movimientos" aria-label="Buscar movimientos">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </button>
+    <button class="icono" id="btnInforme" type="button" title="Generar informe en Excel" aria-label="Generar informe en Excel">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/></svg>
+    </button>
+    <button class="icono" id="btnTema" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <button class="icono" id="btnRecargar" type="button" title="Actualizar datos" aria-label="Actualizar datos">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+    </button>
+  </div>
+</header>
+<main id="contenido" tabindex="-1">
+  <div id="mensaje" class="aviso oculto" role="status"></div>
+
+  <!-- RESUMEN -->
+  <section id="tab-resumen" role="tabpanel" aria-labelledby="tab-btn-resumen" tabindex="-1">
+    <div class="heroes">
+      <div class="tarjeta balance">
+        <div class="segmento" id="segmento"></div>
+        <div>
+          <div class="etq" id="etqBalance">Balance del mes</div>
+          <div class="grande"><span class="dinero" id="balance">$0</span>
+            <button class="ojo" id="btnOjo" type="button" aria-pressed="false" title="Ocultar montos" aria-label="Ocultar montos">
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="muted" id="subBalance"></div>
+        </div>
+        <div class="botones">
+          <button class="btn" type="button" data-ir="registrar">
+            <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Registrar movimiento</button>
+          <button class="btn sec oculto" type="button" id="btnRepartir">Repartir ingreso</button>
+          <button class="btn sec" type="button" data-ir="presupuesto">Porcentajes</button>
+        </div>
+        <button class="flecha" type="button" data-ir="movimientos" title="Ver movimientos" aria-label="Ver movimientos">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </button>
+      </div>
+      <div class="tarjeta lima">
+        <svg class="estrella" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0c4 30 20 46 50 50-30 4-46 20-50 50-4-30-20-46-50-50C30 46 46 30 50 0z"/></svg>
+        <div class="insignia">AHORRO <i>✦</i></div>
+        <div>
+          <div class="etq">Fondo de emergencia</div>
+          <div class="grande-lima"><span class="dinero" id="fondo">$0</span><span class="etiqueta-blanca" id="fondoMeses"></span></div>
+        </div>
+        <div class="subtarjetas">
+          <div class="subtarjeta"><div class="etq">Ingreso promedio (3 meses)</div><b class="dinero" id="prom3">$0</b></div>
+          <div class="subtarjeta"><div class="etq">Ahorrado este mes</div><b class="dinero" id="ahorroMes">$0</b></div>
+          <div class="subtarjeta"><div class="etq">Total en saldos</div><b class="dinero" id="totalSaldosLima">$0</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rejilla-3">
+      <div class="tarjeta">
+        <div class="cab-tarjeta">
+          <div class="titulo-icono"><span class="chip-icono"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span><h2>Gastos</h2></div>
+          <span class="chip" id="chipMesGastos"></span>
+        </div>
+        <div class="dona" id="dona"></div>
+        <div class="nota" id="notaGastos"></div>
+        <div class="leyenda-dona" id="leyendaDona"></div>
+      </div>
+      <div class="tarjeta">
+        <div class="cab-tarjeta">
+          <div class="titulo-icono"><span class="chip-icono"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h2>Distribución</h2></div>
+          <span class="chip" id="chipIngreso"></span>
+        </div>
+        <div class="muted" id="planNota" style="margin-bottom:12px"></div>
+        <div id="bolsillos"></div>
+      </div>
+      <div class="tarjeta">
+        <div class="cab-tarjeta">
+          <div class="titulo-icono"><span class="chip-icono"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><h2>Movimientos</h2></div>
+          <button class="icono" type="button" data-ir="movimientos" title="Ver todos" aria-label="Ver todos los movimientos" style="width:36px;height:36px">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+          </button>
+        </div>
+        <div id="recientes"></div>
+      </div>
+    </div>
+
+    <div class="tarjeta" style="margin-bottom:16px">
+      <div class="cab-tarjeta">
+        <h2>Ingresos vs. gastos — últimos 12 meses</h2>
+        <div class="leyenda"><span><i style="background:var(--s1)"></i>Ingresos</span><span><i style="background:var(--s2)"></i>Gastos</span></div>
+      </div>
+      <div id="graficoMeses"></div>
+    </div>
+    <div class="rejilla-3">
+      <div class="tarjeta">
+        <div class="cab-tarjeta"><h2>Gastos por categoría</h2></div>
+        <div id="graficoCategorias"></div>
+      </div>
+      <div class="tarjeta">
+        <div class="cab-tarjeta"><h2>Próximos pagos (30 días)</h2></div>
+        <ul class="lista-pagos" id="proximos"></ul>
+      </div>
+      <div class="tarjeta">
+        <div class="cab-tarjeta"><h2>Gastos hormiga</h2></div>
+        <div id="hormiga"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOVIMIENTOS -->
+  <section id="tab-movimientos" role="tabpanel" aria-labelledby="tab-btn-movimientos" tabindex="-1" class="oculto">
+    <div class="tarjeta" style="margin-bottom:12px">
+      <div class="form">
+        <label>Buscar (¿cuándo gasté en…?)<input id="fTexto" type="search" placeholder="ej. almuerzo, Netflix"></label>
+        <label>Tipo<select id="fTipo"><option value="">Todos</option></select></label>
+        <label>Categoría<select id="fCategoria"><option value="">Todas</option></select></label>
+        <label>Desde<input id="fDesde" type="date"></label>
+        <label>Hasta<input id="fHasta" type="date"></label>
+      </div>
+    </div>
+    <div class="tarjeta" style="margin-bottom:12px">
+      <h2 id="tituloHistorial">Historial de la búsqueda por mes</h2>
+      <div id="graficoBusqueda"></div>
+    </div>
+    <div class="tarjeta">
+      <p><span id="conteoMov"></span> · Total: <b id="totalMov"></b></p>
+      <div class="tabla-scroll"><table>
+        <thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th>Categoría</th><th>Bolsillo</th><th>Medio</th><th class="num">Monto</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+        <tbody id="tablaMov"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- REGISTRAR -->
+  <section id="tab-registrar" role="tabpanel" aria-labelledby="tab-btn-registrar" tabindex="-1" class="oculto">
+    <div class="tarjeta" style="margin-bottom:12px">
+      <h2>Nuevo movimiento</h2>
+      <form id="formMov" class="form">
+        <label>Tipo<select name="tipo" id="rTipo"></select></label>
+        <label>Fecha<input name="fecha" type="date" required></label>
+        <label>Monto (COP)<input name="monto" inputmode="numeric" required placeholder="35000"></label>
+        <label>Descripción<input name="descripcion" required maxlength="120"></label>
+        <label>Categoría<input name="categoria" list="listaCategorias" maxlength="60"></label>
+        <label>Medio de pago<input name="medioPago" list="listaMedios" maxlength="40" placeholder="Efectivo, débito…"></label>
+        <label id="rRefLabel" class="oculto">Meta / deuda<select name="referencia" id="rRef"></select></label>
+        <label>Sale de / entra a un saldo (opcional)<select name="saldo" id="rSaldo"></select></label>
+        <button class="btn" type="submit">Guardar</button>
+      </form>
+      <datalist id="listaCategorias"></datalist>
+      <datalist id="listaMedios"></datalist>
+    </div>
+    <details class="tarjeta desplegable" id="despRegistro">
+      <summary><h2>Últimos registros desde el chat</h2><span class="chip" id="chipRegistro"></span></summary>
+      <div class="tabla-scroll"><table>
+        <thead><tr><th>Fecha</th><th>Resultado</th><th>Detalle</th></tr></thead>
+        <tbody id="tablaRegistro"></tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <!-- PRESUPUESTO -->
+  <section id="tab-presupuesto" role="tabpanel" aria-labelledby="tab-btn-presupuesto" tabindex="-1" class="oculto">
+    <div class="tarjeta" style="margin-bottom:12px">
+      <h2>Porcentajes de tu ingreso</h2>
+      <p class="muted">Cada mes se reparte lo que realmente entró. Los bolsillos principales deben sumar 100%. Si divides un bolsillo, sus partes también suman 100% de ese bolsillo. Los cambios aplican desde el mes que elijas; los meses anteriores conservan su distribución.</p>
+      <div id="editorPresupuesto"></div>
+      <div class="fila" style="margin-top:12px">
+        <button class="btn sec" type="button" id="btnAgregarBolsillo">+ Bolsillo</button>
+        <label>Vigente desde<input type="month" id="pVigente"></label>
+        <button class="btn" type="button" id="btnGuardarPresupuesto">Guardar porcentajes</button>
+        <span id="sumaPresupuesto" class="suma"></span>
+      </div>
+    </div>
+    <details class="tarjeta desplegable" id="despCategorias">
+      <summary><h2>Categorías → bolsillo</h2><span class="chip" id="chipCategorias"></span></summary>
+      <p class="muted">Define a qué bolsillo (y subdivisión) va cada categoría de gasto. Las que dicen "Sin clasificar" llegaron nuevas desde el chat.</p>
+      <div class="tabla-scroll"><table>
+        <thead><tr><th>Categoría</th><th>Bolsillo</th><th>Subdivisión</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+        <tbody id="tablaCategorias"></tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <!-- FIJOS -->
+  <section id="tab-fijos" role="tabpanel" aria-labelledby="tab-btn-fijos" tabindex="-1" class="oculto">
+    <div class="tarjeta" style="margin-bottom:12px">
+      <h2>Gastos fijos</h2>
+      <p class="muted">Al guardar, el calendario "Finanzas - Pagos" se actualiza solo: avisos 3 días antes, 2 días antes y 3 veces el día anterior. Si "Registrar solo" está activo, el gasto se anota automáticamente el día del pago.</p>
+      <div class="tabla-scroll"><table>
+        <thead><tr><th>Nombre</th><th class="num">Monto</th><th>Frecuencia</th><th>Próximo pago</th><th>Categoría</th><th>Registrar solo</th><th>Último cambio</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+        <tbody id="tablaFijos"></tbody>
+      </table></div>
+      <p class="muted" id="totalFijos"></p>
+    </div>
+    <div class="tarjeta">
+      <h2 id="tituloFormFijo">Agregar gasto fijo</h2>
+      <form id="formFijo" class="form">
+        <label>Nombre<input name="nombre" required maxlength="60"></label>
+        <label>Monto (COP)<input name="monto" inputmode="numeric" placeholder="vacío = por definir"></label>
+        <label>Cada cuántos meses<input name="cadaMeses" type="number" min="1" max="24" value="1"></label>
+        <label>Próximo pago<input name="proximoPago" type="date"></label>
+        <label>Categoría<input name="categoria" list="listaCategorias" maxlength="60" value="Suscripciones"></label>
+        <label>Medio de pago<input name="medioPago" list="listaMedios" maxlength="40"></label>
+        <label>Registrar solo<select name="autoRegistrar"><option value="SI">Sí</option><option value="NO">No</option></select></label>
+        <label>Estado<select name="activo"><option value="SI">Activo</option><option value="NO">Inactivo</option></select></label>
+        <label>Monto solo del próximo cobro<input name="montoProximo" inputmode="numeric" placeholder="vacío = el normal"></label>
+        <label>Pagar desde un saldo<select name="pagarDesde" id="fPagarDesde"></select></label>
+        <label class="ancho-2">Observación del cambio (opcional)<input name="observacion" maxlength="200" placeholder="ej. subió por IVA, cambié a plan familiar"></label>
+        <button class="btn" type="submit">Guardar gasto fijo</button>
+        <button class="btn sec" type="reset">Limpiar</button>
+      </form>
+    </div>
+    <div class="tarjeta oculto" id="cajaHistorial" style="margin-top:16px">
+      <div class="cab-tarjeta">
+        <h2 id="tituloHistorialFijo">Historial</h2>
+        <button class="btn sec" type="button" id="btnCerrarHistorial">Cerrar historial</button>
+      </div>
+      <ul class="lista-pagos" id="listaHistorialFijo"></ul>
+    </div>
+  </section>
+
+  <!-- METAS Y DEUDAS -->
+  <section id="tab-metas" role="tabpanel" aria-labelledby="tab-btn-metas" tabindex="-1" class="oculto">
+    <div class="rejilla">
+      <div class="tarjeta">
+        <h2>Metas</h2>
+        <div id="listaMetas"></div>
+        <h3 style="margin-top:16px">Agregar / editar meta</h3>
+        <form id="formMeta" class="form">
+          <label>Nombre<input name="nombre" required maxlength="60"></label>
+          <label>Objetivo (COP)<input name="objetivo" inputmode="numeric" required></label>
+          <label>Fecha límite<input name="fechaLimite" type="date"></label>
+          <label>Estado<select name="activa"><option value="SI">Activa</option><option value="NO">Cerrada</option></select></label>
+          <button class="btn" type="submit">Guardar meta</button>
+        </form>
+      </div>
+      <div class="tarjeta">
+        <h2>Deudas</h2>
+        <div id="listaDeudas"></div>
+        <h3 style="margin-top:16px">Agregar / editar deuda</h3>
+        <form id="formDeuda" class="form">
+          <label>Nombre<input name="nombre" required maxlength="60"></label>
+          <label>Saldo inicial (COP)<input name="saldoInicial" inputmode="numeric" required></label>
+          <label>Tasa E.A. (%)<input name="tasaEA" inputmode="decimal" placeholder="ej. 28.5"></label>
+          <label>Cuota mensual<input name="cuota" inputmode="numeric"></label>
+          <label>Día de pago<input name="diaPago" type="number" min="1" max="31"></label>
+          <label>Fecha inicio<input name="fechaInicio" type="date"></label>
+          <label>Dinero reservado para pagarla<select name="reserva" id="dReserva"></select></label>
+          <label>Estado<select name="activa"><option value="SI">Activa</option><option value="NO">Pagada</option></select></label>
+          <button class="btn" type="submit">Guardar deuda</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- SALDOS -->
+  <section id="tab-saldos" role="tabpanel" aria-labelledby="tab-btn-saldos" tabindex="-1" class="oculto">
+    <div class="tarjeta" style="margin-bottom:16px">
+      <div class="cab-tarjeta">
+        <h2>Saldos</h2>
+        <span class="chip" id="totalSaldos"></span>
+      </div>
+      <p class="muted">Dinero acumulado en fondos, reservas y cuentas. Es aparte de lo que entra y sale cada mes, así que no cambia tus porcentajes. Un gasto o un pago fijo puede descontarse de un saldo.</p>
+      <div class="rejilla-3" id="listaSaldos" style="margin:12px 0 0"></div>
+    </div>
+    <div class="tarjeta" style="margin-bottom:16px">
+      <h2 id="tituloFormSaldo">Agregar o ajustar un saldo</h2>
+      <form id="formSaldo" class="form" style="margin-top:12px">
+        <label>Nombre<input name="nombre" required maxlength="60" list="listaNombresSaldos" placeholder="ej. Fondo viaje"></label>
+        <label>Tipo<select name="tipo"><option value="Fondo">Fondo</option><option value="Reserva">Reserva</option><option value="Cuenta">Cuenta</option></select></label>
+        <label>Dónde está<input name="ubicacion" maxlength="40" placeholder="Banco, efectivo, Nequi…"></label>
+        <label>Bolsillo al que pertenece<select name="bolsillo" id="sBolsillo"></select></label>
+        <label>% del bolsillo que recibe<input name="reparto" type="number" min="0" max="100" step="1" placeholder="ej. 50"></label>
+        <label>Pendiente por recibir (opcional)<input name="porRecibir" inputmode="numeric" placeholder="ej. dinero prometido por alguien"></label>
+        <label>Qué hacer<select name="accion"><option value="fijar">Fijar el saldo total en</option><option value="sumar">Agregar</option><option value="restar">Retirar</option></select></label>
+        <label>Monto (COP)<input name="monto" inputmode="numeric" placeholder="vacío = solo cambiar datos"></label>
+        <label class="ancho-2">Motivo (opcional)<input name="motivo" maxlength="200" placeholder="ej. ahorro de noviembre, compré pasajes"></label>
+        <button class="btn" type="submit">Guardar saldo</button>
+        <button class="btn sec" type="reset">Limpiar</button>
+      </form>
+      <datalist id="listaNombresSaldos"></datalist>
+    </div>
+    <div class="tarjeta oculto" id="cajaHistorialSaldo">
+      <div class="cab-tarjeta">
+        <h2 id="tituloHistorialSaldo">Historial</h2>
+        <button class="btn sec" type="button" id="btnCerrarHistorialSaldo">Cerrar historial</button>
+      </div>
+      <ul class="lista-pagos" id="listaHistorialSaldo"></ul>
+    </div>
+  </section>
+</main>
+</div>
+<dialog id="dlgRepartir" aria-labelledby="tituloDlgRepartir">
+  <h2 id="tituloDlgRepartir">Repartir ingreso</h2>
+  <p class="muted" id="introReparto"></p>
+  <div id="avisosReparto"></div>
+  <div id="lineasReparto"></div>
+  <p class="suma" id="totalReparto" aria-live="polite"></p>
+  <div class="fila" style="justify-content:flex-end;margin-top:12px">
+    <button class="btn sec" type="button" id="btnCancelarReparto">Cancelar</button>
+    <button class="btn" type="button" id="btnConfirmarReparto">Apartar dinero</button>
+  </div>
+</dialog>
+<dialog id="dlgInforme" aria-labelledby="tituloDlgInforme">
+  <form method="dialog" id="formInforme">
+    <h2 id="tituloDlgInforme">Generar informe en Excel</h2>
+    <p class="muted">Elige un periodo. Se guarda en tu Drive, en la carpeta <b>Informes</b>.</p>
+    <div class="fila" role="group" aria-label="Periodos rápidos" id="presetsInforme">
+      <button class="btn sec" type="button" data-preset="mes">Mes elegido</button>
+      <button class="btn sec" type="button" data-preset="3m">Últimos 3 meses</button>
+      <button class="btn sec" type="button" data-preset="6m">Últimos 6 meses</button>
+      <button class="btn sec" type="button" data-preset="anio">Este año</button>
+      <button class="btn sec" type="button" data-preset="anioAnt">Año anterior</button>
+    </div>
+    <div class="form" style="margin-top:14px">
+      <label>Desde<select name="desde" id="infDesde"></select></label>
+      <label>Hasta<select name="hasta" id="infHasta"></select></label>
+    </div>
+    <p class="muted" id="resumenInforme" aria-live="polite"></p>
+    <div class="fila" style="justify-content:flex-end;margin-top:12px">
+      <button class="btn sec" type="button" id="btnCancelarInforme">Cancelar</button>
+      <button class="btn" type="button" id="btnConfirmarInforme">Generar informe</button>
+    </div>
+  </form>
+</dialog>
+<div id="tooltip" role="tooltip"></div>
+
+<?!= incluir('App'); ?>
+</body>
+</html>
